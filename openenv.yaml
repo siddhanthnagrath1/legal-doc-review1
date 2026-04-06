@@ -1,0 +1,100 @@
+name: legal-doc-review
+version: "1.0.0"
+description: >
+  An OpenEnv-compliant benchmark environment for evaluating AI agents on
+  real-world legal document review tasks. Agents must classify contracts,
+  extract parties and obligations, identify risk clauses, and produce
+  structured legal analysis across three difficulty levels.
+
+domain: legal
+task_type: information_extraction_and_analysis
+real_world: true
+
+tasks:
+  - id: task_easy
+    name: Service Agreement Review
+    difficulty: easy
+    max_steps: 6
+    score_range: [0.0, 1.0]
+    description: >
+      Classify a simple service agreement, identify the two contracting parties
+      and their roles, and extract key dates. Baseline-accessible task.
+
+  - id: task_medium
+    name: Employment Agreement Review
+    difficulty: medium
+    max_steps: 10
+    score_range: [0.0, 1.0]
+    description: >
+      Analyse an employment agreement with legally problematic clauses.
+      Extract all party obligations, flag risky/unenforceable provisions
+      (non-compete, IP assignment, arbitration waiver), and identify
+      missing standard protections.
+
+  - id: task_hard
+    name: M&A Asset Purchase Agreement Review
+    difficulty: hard
+    max_steps: 15
+    score_range: [0.0, 1.0]
+    description: >
+      Full review of a complex M&A Asset Purchase Agreement with earnout
+      mechanics, escrow, personal guarantee, and multiple indemnification
+      caps. Requires extracting obligations, financial terms, risk clauses,
+      and producing an executive summary.
+
+action_space:
+  type: discrete_structured
+  actions:
+    - classify_contract
+    - extract_parties
+    - extract_dates
+    - extract_obligations
+    - flag_risk_clauses
+    - identify_missing
+    - summarize
+    - finish
+
+observation_space:
+  type: structured_text
+  fields:
+    - task_id
+    - task_description
+    - document_chunks
+    - actions_taken
+    - current_extractions
+    - step_number
+    - max_steps
+    - last_action_feedback
+    - done
+
+reward:
+  type: shaped
+  range: [-1.0, 1.0]
+  description: >
+    Per-step rewards for first-time actions (0.05–0.15) plus quality bonus
+    based on partial grader scoring. Terminal reward from full grader run on
+    FINISH action. Penalties for duplicate actions (-0.02) and early finish
+    before required actions are complete (-0.10 per missing action).
+
+endpoints:
+  reset: POST /reset
+  step: POST /step
+  state: GET /state
+  health: GET /health
+  tasks: GET /tasks
+
+framework: fastapi
+python_requires: ">=3.10"
+docker: true
+
+authors:
+  - name: Legal Doc Review OpenEnv Team
+
+license: MIT
+tags:
+  - openenv
+  - legal
+  - nlp
+  - information-extraction
+  - contract-analysis
+  - rl-benchmark
